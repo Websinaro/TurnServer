@@ -1,0 +1,11 @@
+{
+  "name": "qazvuwork-tune-server",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "loadtest": "node scripts/loadtest.js"
+  }
+}

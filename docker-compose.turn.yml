@@ -1,0 +1,28 @@
+# STUN + TURN (coturn), on a Linux server with a public IP:
+#   TURN_SECRET=... TURN_HOST=turn.yourdomain.com PUBLIC_IP=... docker compose -f docker-compose.turn.yml up -d
+# Open in the firewall: 3478 UDP and TCP, 49160-49959 UDP.
+services:
+  coturn:
+    image: coturn/coturn:4.6
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-port=3478
+      - --realm=${TURN_HOST:?set TURN_HOST}
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP}
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET}
+      - --min-port=49160
+      - --max-port=49959
+      - --no-cli
+      - --no-multicast-peers
+      # Stops the relay being used to reach private networks.
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255

@@ -1,0 +1,22 @@
+# docker compose up -d --build   (each container starts one worker per CPU)
+# If you use --scale tune=N, set WEB_CONCURRENCY=1 in .env.
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-ttl"]
+    restart: unless-stopped
+  tune:
+    build: .
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on: [redis]
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on: [tune]
+    restart: unless-stopped
